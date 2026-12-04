@@ -7,6 +7,7 @@ struct file {
   struct inode *ip;  // FD_INODE and FD_DEVICE
   uint off;          // FD_INODE
   short major;       // FD_DEVICE
+  char filename[32]; // File name for audit logging
 };
 
 #define major(dev)  ((dev) >> 16 & 0xFFFF)
@@ -26,6 +27,8 @@ struct inode {
   short minor;
   short nlink;
   uint size;
+  uint uid;                 // File owner UID
+  short perm;               // File permissions
   uint addrs[NDIRECT + 1];
 };
 

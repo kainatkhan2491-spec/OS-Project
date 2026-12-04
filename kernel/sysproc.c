@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "audit.h"
 
 uint64
 sys_exit(void)
@@ -109,4 +110,22 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+uint64
+sys_auditread(void)
+{
+  int index;
+  uint64 addr;
+  struct audit_log log;
+
+  argint(0, &index);
+  argaddr(1, &addr);
+
+  if (audit_read(index, &log) < 0)
+    return -1;
+ if (copyout(myproc()->pagetable, myproc()->sz, addr,
+            (char *)&log, sizeof(log)) < 0) {
+  return -1;
+}
+  return 0;
 }

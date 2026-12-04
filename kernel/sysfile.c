@@ -15,6 +15,7 @@
 #include "sleeplock.h"
 #include "file.h"
 #include "fcntl.h"
+#include "audit.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -204,6 +205,7 @@ sys_unlink(void)
   struct inode *ip, *dp;
   struct dirent de;
   char name[DIRSIZ], path[MAXPATH];
+  int audit_status = AUDIT_FAILED;
   uint off;
 
   if (argstr(0, path, MAXPATH) < 0)
@@ -224,6 +226,11 @@ sys_unlink(void)
   if ((ip = dirlookup(dp, name, &off)) == 0)
     goto bad;
   ilock(ip);
+    // Check delete permission
+  if (!(ip->perm & 2)) {
+    iunlockput(ip);
+    goto bad;
+  }
 
   if (ip->nlink < 1)
     panic("unlink: nlink < 1");
@@ -246,12 +253,14 @@ sys_unlink(void)
   iunlockput(ip);
 
   end_op();
-
+  audit_status = AUDIT_SUCCESS;
+  audit_log(AUDIT_DELETE, path, audit_status);
   return 0;
 
 bad:
   iunlockput(dp);
   end_op();
+  audit_log(AUDIT_DELETE, path, AUDIT_FAILED);
   return -1;
 }
 
@@ -358,7 +367,21 @@ sys_open(void)
       return -1;
     }
   }
+  // Check file permissions
+if (ip->type == T_FILE) {
+  int access = omode & 3;
+  int need_read = (access != O_WRONLY);
+  int need_write = (access == O_WRONLY ||
+                    access == O_RDWR ||
+                    (omode & O_TRUNC));
 
+  if ((need_read && !(ip->perm & 4)) ||
+      (need_write && !(ip->perm & 2))) {
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+}
   if (ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)) {
     iunlockput(ip);
     end_op();
@@ -381,6 +404,7 @@ sys_open(void)
     f->off = 0;
   }
   f->ip = ip;
+  safestrcpy(f->filename, path, sizeof(f->filename));
   f->readable = !(omode & O_WRONLY);
   f->writable = (omode & O_WRONLY) || (omode & O_RDWR);
 
@@ -390,6 +414,8 @@ sys_open(void)
 
   iunlock(ip);
   end_op();
+ if (omode & O_CREATE)
+    audit_log(AUDIT_CREATE, path, AUDIT_SUCCESS);
 
   return fd;
 }
@@ -526,5 +552,88 @@ sys_pipe(void)
     fileclose(wf);
     return -1;
   }
+  return 0;
+}
+// Change file ownership
+uint64
+sys_chown(void)
+{
+  char path[MAXPATH];
+  int newuid;
+  struct inode *ip;
+
+  if (argstr(0, path, MAXPATH) < 0)
+    return -1;
+
+   argint(1, &newuid);
+
+  if (newuid < 0)
+  return -1;
+
+  // Only Admin (UID 0) can change ownership
+  if (myproc()->uid != 0)
+    return -1;
+
+  begin_op();
+
+  if ((ip = namei(path)) == 0) {
+    end_op();
+    return -1;
+  }
+
+  ilock(ip);
+
+  if (ip->type != T_FILE) {
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  ip->uid = newuid;
+  iupdate(ip);
+
+  iunlockput(ip);
+  end_op();
+
+  return 0;
+}
+// Change file permissions
+uint64
+sys_chmod(void)
+{
+  char path[MAXPATH];
+  int perm;
+  struct inode *ip;
+
+  if (argstr(0, path, MAXPATH) < 0)
+    return -1;
+
+  argint(1, &perm);
+
+  if (perm < 0 || perm > 7)
+    return -1;
+
+  begin_op();
+
+  if ((ip = namei(path)) == 0) {
+    end_op();
+    return -1;
+  }
+
+  ilock(ip);
+
+  if (ip->type != T_FILE ||
+      (myproc()->uid != 0 && myproc()->uid != ip->uid)) {
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  ip->perm = perm;
+  iupdate(ip);
+
+  iunlockput(ip);
+  end_op();
+
   return 0;
 }

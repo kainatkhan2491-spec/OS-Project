@@ -18,6 +18,11 @@ void            bwrite(struct buf*);
 void            bpin(struct buf*);
 void            bunpin(struct buf*);
 
+// audit.c
+void            auditinit(void);
+struct audit_log;
+int audit_read(int index, struct audit_log *log);
+
 // console.c
 void            consoleinit(void);
 void            consoleintr(int);

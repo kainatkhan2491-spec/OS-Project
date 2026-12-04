@@ -6,6 +6,11 @@
 #include "proc.h"
 #include "defs.h"
 #include "elf.h"
+#include "fs.h"
+#include "sleeplock.h"
+#include "file.h"
+#include "stat.h"
+#include "audit.h"
 
 static int loadseg(pde_t *, uint64, struct inode *, uint, uint);
 
@@ -44,22 +49,36 @@ kexec(char *path, char **argv)
     return -1;
   }
   ilock(ip);
-
+  // Check execute permission
+  if (ip->type != T_FILE || !(ip->perm & 1)) {
+    goto bad;
+  }
   // Read the ELF header.
-  if (readi(ip, 0, (uint64)&elf, 0, sizeof(elf)) != sizeof(elf))
-    goto bad;
+   int nread = readi(ip, 0, (uint64)&elf, 0, sizeof(elf));
 
-  // Is this really an ELF file?
-  if (elf.magic != ELF_MAGIC)
+  if (nread != sizeof(elf)) {
     goto bad;
+  }
+  // Is this really an ELF file?
+
+  if (elf.magic != ELF_MAGIC) {
+    goto bad;
+  }
+
 
   if ((pagetable = proc_pagetable(p)) == 0)
     goto bad;
 
   // Load program into memory.
+
   for (i = 0, off = elf.phoff; i < elf.phnum; i++, off += sizeof(ph)) {
-    if (readi(ip, 0, (uint64)&ph, off, sizeof(ph)) != sizeof(ph))
+
+    if (readi(ip, 0, (uint64)&ph, off, sizeof(ph)) != sizeof(ph)) {
       goto bad;
+    }
+
+
+
     if (ph.type != ELF_PROG_LOAD)
       continue;
     if (ph.memsz < ph.filesz)
@@ -68,13 +87,18 @@ kexec(char *path, char **argv)
       goto bad;
     if (ph.vaddr % PGSIZE != 0)
       goto bad;
+
     uint64 sz1;
     if ((sz1 = uvmalloc(pagetable, sz, ph.vaddr + ph.memsz,
-                        flags2perm(ph.flags))) == 0)
+                        flags2perm(ph.flags))) == 0) {
       goto bad;
+    }
+
     sz = sz1;
-    if (loadseg(pagetable, ph.vaddr, ip, ph.off, ph.filesz) < 0)
+
+    if (loadseg(pagetable, ph.vaddr, ip, ph.off, ph.filesz) < 0) {
       goto bad;
+    }
   }
   iunlockput(ip);
   end_op();
@@ -128,6 +152,7 @@ kexec(char *path, char **argv)
     if (*s == '/')
       last = s + 1;
   safestrcpy(p->name, last, sizeof(p->name));
+  audit_log(AUDIT_EXECUTE, path, AUDIT_SUCCESS);
 
   // Commit to the user image.
   oldpagetable = p->pagetable;
@@ -140,15 +165,19 @@ kexec(char *path, char **argv)
   return argc; // this ends up in a0, the first argument to main(argc, argv)
 
 bad:
-  if (pagetable)
+  if (pagetable) {
     proc_freepagetable(pagetable, sz);
+  }
+
+  audit_log(AUDIT_EXECUTE, path, AUDIT_FAILED);
+
   if (ip) {
     iunlockput(ip);
     end_op();
   }
+
   return -1;
 }
-
 // Load an ELF program segment into pagetable at virtual address va.
 // va must be page-aligned
 // and the pages from va to va+sz must already be mapped.
@@ -168,8 +197,13 @@ loadseg(pagetable_t pagetable, uint64 va, struct inode *ip, uint offset,
       n = sz - i;
     else
       n = PGSIZE;
-    if (readi(ip, 0, (uint64)pa, offset + i, n) != n)
+    int r = readi(ip, 0, (uint64)pa, offset + i, n);
+
+
+    if (r != n) {
       return -1;
+    }
+
   }
 
   return 0;

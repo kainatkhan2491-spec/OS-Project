@@ -46,7 +46,8 @@ ls(char *path)
   switch (st.type) {
   case T_DEVICE:
   case T_FILE:
-    printf("%s %d %d %d\n", fmtname(path), st.type, st.ino, (int)st.size);
+   printf("%s Type:%d Inode:%d Size:%d UID:%d Perm:%d\n",
+       fmtname(path), st.type, st.ino, (int)st.size, st.uid, st.perm);
     break;
 
   case T_DIR:
@@ -66,7 +67,8 @@ ls(char *path)
         printf("ls: cannot stat %s\n", buf);
         continue;
       }
-      printf("%s %d %d %d\n", fmtname(buf), st.type, st.ino, (int)st.size);
+      printf("%s Type:%d Inode:%d Size:%d UID:%d Perm:%d\n",
+       fmtname(buf), st.type, st.ino, (int)st.size, st.uid, st.perm);
     }
     break;
   }

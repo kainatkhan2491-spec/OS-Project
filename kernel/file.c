@@ -12,6 +12,7 @@
 #include "file.h"
 #include "stat.h"
 #include "proc.h"
+#include "audit.h"
 
 struct devsw devsw[NDEV];
 struct {
@@ -126,6 +127,10 @@ fileread(struct file *f, uint64 addr, int n)
   } else {
     panic("fileread");
   }
+    if (f->type == FD_INODE) {
+    audit_log(AUDIT_READ, f->filename,
+              (r >= 0) ? AUDIT_SUCCESS : AUDIT_FAILED);
+  }
 
   return r;
 }
@@ -175,6 +180,9 @@ filewrite(struct file *f, uint64 addr, int n)
   } else {
     panic("filewrite");
   }
-
+  if (f->type == FD_INODE) {
+    audit_log(AUDIT_WRITE, f->filename,
+              (ret >= 0) ? AUDIT_SUCCESS : AUDIT_FAILED);
+  }
   return ret;
 }
