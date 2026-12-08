@@ -10,6 +10,9 @@
 #include "kernel/fs.h"
 #include "kernel/stat.h"
 #include "kernel/param.h"
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
 
 #ifndef static_assert
 #define static_assert(a, b)                                                    \
