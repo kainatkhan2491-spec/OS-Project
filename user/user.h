@@ -25,8 +25,8 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
-int chown(const char*, int);
-int chmod(const char*, int);
+int chown(const char *, int);
+int chmod(const char *, int);
 struct audit_log;
 int auditread(int index, struct audit_log *log);
 

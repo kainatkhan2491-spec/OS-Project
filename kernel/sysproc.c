@@ -123,9 +123,9 @@ sys_auditread(void)
 
   if (audit_read(index, &log) < 0)
     return -1;
- if (copyout(myproc()->pagetable, myproc()->sz, addr,
-            (char *)&log, sizeof(log)) < 0) {
-  return -1;
-}
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&log,
+              sizeof(log)) < 0) {
+    return -1;
+  }
   return 0;
 }

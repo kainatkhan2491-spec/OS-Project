@@ -123,7 +123,7 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
-  p->uid = 1;       // Default User ID
+  p->uid = 1; // Default User ID
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -224,7 +224,7 @@ userinit(void)
 
   p = allocproc();
   initproc = p;
-  p->uid = 0;   // Admin UID
+  p->uid = 0; // Admin UID
 
   p->cwd = namei("/");
 
@@ -291,7 +291,7 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
- np->uid = p->uid;   // Inherit parent's UID
+  np->uid = p->uid; // Inherit parent's UID
   pid = np->pid;
 
   release(&np->lock);

@@ -54,7 +54,7 @@ kexec(char *path, char **argv)
     goto bad;
   }
   // Read the ELF header.
-   int nread = readi(ip, 0, (uint64)&elf, 0, sizeof(elf));
+  int nread = readi(ip, 0, (uint64)&elf, 0, sizeof(elf));
 
   if (nread != sizeof(elf)) {
     goto bad;
@@ -64,7 +64,6 @@ kexec(char *path, char **argv)
   if (elf.magic != ELF_MAGIC) {
     goto bad;
   }
-
 
   if ((pagetable = proc_pagetable(p)) == 0)
     goto bad;
@@ -76,8 +75,6 @@ kexec(char *path, char **argv)
     if (readi(ip, 0, (uint64)&ph, off, sizeof(ph)) != sizeof(ph)) {
       goto bad;
     }
-
-
 
     if (ph.type != ELF_PROG_LOAD)
       continue;
@@ -199,11 +196,9 @@ loadseg(pagetable_t pagetable, uint64 va, struct inode *ip, uint offset,
       n = PGSIZE;
     int r = readi(ip, 0, (uint64)pa, offset + i, n);
 
-
     if (r != n) {
       return -1;
     }
-
   }
 
   return 0;

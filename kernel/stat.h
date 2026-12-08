@@ -8,6 +8,6 @@ struct stat {
   short type;  // Type of file
   short nlink; // Number of links to file
   uint64 size; // Size of file in bytes
-  uint uid;      // File owner UID
-  short perm;    // File permissions (Read, Write, Execute)
+  uint uid;    // File owner UID
+  short perm;  // File permissions (Read, Write, Execute)
 };

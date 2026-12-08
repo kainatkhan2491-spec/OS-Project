@@ -27,8 +27,8 @@ struct inode {
   short minor;
   short nlink;
   uint size;
-  uint uid;                 // File owner UID
-  short perm;               // File permissions
+  uint uid;   // File owner UID
+  short perm; // File permissions
   uint addrs[NDIRECT + 1];
 };
 

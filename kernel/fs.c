@@ -210,9 +210,9 @@ ialloc(uint dev, short type)
     if (dip->type == 0) { // a free inode
       memset(dip, 0, sizeof(*dip));
       dip->type = type;
-      dip->uid = myproc()->uid;     // Owner is the creating user
-      dip->perm = 7;      // Read + Write + Execute
-      log_write(bp); // mark it allocated on the disk
+      dip->uid = myproc()->uid; // Owner is the creating user
+      dip->perm = 7;            // Read + Write + Execute
+      log_write(bp);            // mark it allocated on the disk
       brelse(bp);
       return iget(dev, inum);
     }

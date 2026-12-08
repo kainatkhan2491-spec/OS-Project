@@ -226,7 +226,7 @@ sys_unlink(void)
   if ((ip = dirlookup(dp, name, &off)) == 0)
     goto bad;
   ilock(ip);
-    // Check delete permission
+  // Check delete permission
   if (!(ip->perm & 2)) {
     iunlockput(ip);
     goto bad;
@@ -368,20 +368,18 @@ sys_open(void)
     }
   }
   // Check file permissions
-if (ip->type == T_FILE) {
-  int access = omode & 3;
-  int need_read = (access != O_WRONLY);
-  int need_write = (access == O_WRONLY ||
-                    access == O_RDWR ||
-                    (omode & O_TRUNC));
+  if (ip->type == T_FILE) {
+    int access = omode & 3;
+    int need_read = (access != O_WRONLY);
+    int need_write =
+      (access == O_WRONLY || access == O_RDWR || (omode & O_TRUNC));
 
-  if ((need_read && !(ip->perm & 4)) ||
-      (need_write && !(ip->perm & 2))) {
-    iunlockput(ip);
-    end_op();
-    return -1;
+    if ((need_read && !(ip->perm & 4)) || (need_write && !(ip->perm & 2))) {
+      iunlockput(ip);
+      end_op();
+      return -1;
+    }
   }
-}
   if (ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)) {
     iunlockput(ip);
     end_op();
@@ -414,7 +412,7 @@ if (ip->type == T_FILE) {
 
   iunlock(ip);
   end_op();
- if (omode & O_CREATE)
+  if (omode & O_CREATE)
     audit_log(AUDIT_CREATE, path, AUDIT_SUCCESS);
 
   return fd;
@@ -565,10 +563,10 @@ sys_chown(void)
   if (argstr(0, path, MAXPATH) < 0)
     return -1;
 
-   argint(1, &newuid);
+  argint(1, &newuid);
 
   if (newuid < 0)
-  return -1;
+    return -1;
 
   // Only Admin (UID 0) can change ownership
   if (myproc()->uid != 0)
@@ -622,8 +620,7 @@ sys_chmod(void)
 
   ilock(ip);
 
-  if (ip->type != T_FILE ||
-      (myproc()->uid != 0 && myproc()->uid != ip->uid)) {
+  if (ip->type != T_FILE || (myproc()->uid != 0 && myproc()->uid != ip->uid)) {
     iunlockput(ip);
     end_op();
     return -1;

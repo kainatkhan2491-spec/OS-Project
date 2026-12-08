@@ -25,7 +25,7 @@ main(void)
     else if (log.operation == AUDIT_EXECUTE)
       printf("EXECUTE");
     else if (log.operation == AUDIT_CREATE)
-  printf("CREATE");
+      printf("CREATE");
 
     printf("    %s    ", log.filename);
 

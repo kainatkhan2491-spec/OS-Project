@@ -88,7 +88,7 @@ main(int argc, char *argv[])
   assert((BSIZE % sizeof(struct dinode)) == 0);
   assert((BSIZE % sizeof(struct dirent)) == 0);
 
-fsfd = open(argv[1], O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0666);
+  fsfd = open(argv[1], O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0666);
   if (fsfd < 0)
     die(argv[1]);
 
@@ -121,12 +121,12 @@ fsfd = open(argv[1], O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0666);
   rootino = ialloc(T_DIR);
   assert(rootino == ROOTINO);
 
-  memset(&de,0, sizeof(de));
+  memset(&de, 0, sizeof(de));
   de.inum = xshort(rootino);
   strcpy(de.name, ".");
   iappend(rootino, &de, sizeof(de));
 
-  memset(&de,0, sizeof(de));
+  memset(&de, 0, sizeof(de));
   de.inum = xshort(rootino);
   strcpy(de.name, "..");
   iappend(rootino, &de, sizeof(de));
@@ -139,7 +139,7 @@ fsfd = open(argv[1], O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0666);
     else
       shortname = argv[i];
 
-    assert(strchr(shortname, '/')== 0);
+    assert(strchr(shortname, '/') == 0);
 
     if ((fd = open(argv[i], O_RDONLY | O_BINARY)) < 0)
       die(argv[i]);
@@ -225,8 +225,7 @@ rsect(uint sec, void *buf)
   int n = read(fsfd, buf, BSIZE);
 
   if (n != BSIZE) {
-    fprintf(stderr, "DEBUG: sector=%u offset=%u read=%d\n",
-            sec, offset, n);
+    fprintf(stderr, "DEBUG: sector=%u offset=%u read=%d\n", sec, offset, n);
     die("read");
   }
 }
@@ -299,7 +298,7 @@ iappend(uint inum, void *xp, int n)
     }
     n1 = min(n, (fbn + 1) * BSIZE - off);
     rsect(x, buf);
-   memmove(buf + off - (fbn * BSIZE), p, n1);
+    memmove(buf + off - (fbn * BSIZE), p, n1);
     wsect(x, buf);
     n -= n1;
     off += n1;

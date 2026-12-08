@@ -36,7 +36,6 @@ audit_log(int operation, char *filename, int status)
     safestrcpy(log->filename, filename, sizeof(log->filename));
     log->time = ticks;
   }
-  
 
   release(&audit_table.lock);
 }

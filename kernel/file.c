@@ -127,9 +127,8 @@ fileread(struct file *f, uint64 addr, int n)
   } else {
     panic("fileread");
   }
-    if (f->type == FD_INODE) {
-    audit_log(AUDIT_READ, f->filename,
-              (r >= 0) ? AUDIT_SUCCESS : AUDIT_FAILED);
+  if (f->type == FD_INODE) {
+    audit_log(AUDIT_READ, f->filename, (r >= 0) ? AUDIT_SUCCESS : AUDIT_FAILED);
   }
 
   return r;
