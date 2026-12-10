@@ -163,16 +163,16 @@ uartintr(void)
 
   // read and process incoming characters, if any.
   while (1) {
-  uint64 start_time = r_time();
+    uint64 start_time = r_time();
 
-  int c = uartgetc();
-  if (c == -1)
-    break;
+    int c = uartgetc();
+    if (c == -1)
+      break;
 
-  devmon_record_read(DEV_UART);
-  consoleintr(c);
+    devmon_record_read(DEV_UART);
+    consoleintr(c);
 
-  uint64 end_time = r_time();
-  devmon_record_response_time(DEV_UART, end_time - start_time);
-}
+    uint64 end_time = r_time();
+    devmon_record_response_time(DEV_UART, end_time - start_time);
+  }
 }

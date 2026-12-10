@@ -217,7 +217,7 @@ void
 virtio_disk_rw(struct buf *b, int write)
 {
   uint64 start_time = r_time();
-    if (write)
+  if (write)
     devmon_record_write(DEV_DISK);
   else
     devmon_record_read(DEV_DISK);
@@ -328,9 +328,9 @@ virtio_disk_intr()
     int id = disk.used->ring[disk.used_idx % NUM].id;
 
     if (disk.info[id].status != 0) {
-  devmon_record_error(DEV_DISK);
-  panic("virtio_disk_intr status");
-}
+      devmon_record_error(DEV_DISK);
+      panic("virtio_disk_intr status");
+    }
 
     struct buf *b = disk.info[id].b;
     b->disk = 0; // disk is done with buf

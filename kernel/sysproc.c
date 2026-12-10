@@ -144,7 +144,7 @@ sys_devmon(void)
     return -1;
 
   if (either_copyout(1, addr, (char *)&info, sizeof(info)) < 0)
-  return -1;
+    return -1;
 
   return 0;
 }

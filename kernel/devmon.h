@@ -27,5 +27,4 @@ void devmon_record_error(int id);
 void devmon_record_response_time(int id, uint64 elapsed);
 int devmon_getinfo(int id, struct devmon_info *info);
 
-
 #endif

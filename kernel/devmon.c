@@ -84,8 +84,7 @@ devmon_record_response_time(int id, uint64 elapsed)
   devmon.devices[id].total_response_time += elapsed;
 
   devmon.devices[id].avg_response_time =
-    devmon.devices[id].total_response_time /
-    devmon.devices[id].total_ops;
+    devmon.devices[id].total_response_time / devmon.devices[id].total_ops;
 
   release(&devmon.lock);
 }

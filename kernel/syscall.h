@@ -24,4 +24,4 @@
 #define SYS_chown     23
 #define SYS_chmod     24
 #define SYS_auditread 25
-#define SYS_devmon 26
+#define SYS_devmon    26
