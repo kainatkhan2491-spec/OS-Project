@@ -24,6 +24,7 @@ OBJS = \
   $K/sleeplock.o \
   $K/file.o \
   $K/audit.o \
+  $K/devmon.o \
   $K/pipe.o \
   $K/exec.o \
   $K/sysfile.o \
@@ -155,7 +156,8 @@ UPROGS=\
 	$U/_chmod\
 	$U/_audit\
 	$U/_sync\
-    $U/_fsmanager
+    $U/_fsmanager\
+	$U/_devmanager
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
 

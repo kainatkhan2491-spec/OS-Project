@@ -106,6 +106,7 @@ extern uint64 sys_sync(void);
 extern uint64 sys_chown(void);
 extern uint64 sys_chmod(void);
 extern uint64 sys_auditread(void);
+extern uint64 sys_devmon(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -133,9 +134,10 @@ static uint64 (*syscalls[])(void) = {
   [SYS_mkdir]   = sys_mkdir,
   [SYS_close]   = sys_close,
   [SYS_sync]    = sys_sync,
-  [SYS_chown] sys_chown,
-  [SYS_chmod] sys_chmod,
+  [SYS_chown]   = sys_chown,
+  [SYS_chmod]   = sys_chmod,
   [SYS_auditread] = sys_auditread,
+  [SYS_devmon] = sys_devmon,
   // clang-format on
 };
 

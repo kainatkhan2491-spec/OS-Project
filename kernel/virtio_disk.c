@@ -15,6 +15,7 @@
 #include "fs.h"
 #include "buf.h"
 #include "virtio.h"
+#include "devmon.h"
 
 // the address of virtio mmio register r.
 #define R(r) ((volatile uint32 *)(VIRTIO0 + (r)))
@@ -215,6 +216,11 @@ alloc3_desc(int *idx)
 void
 virtio_disk_rw(struct buf *b, int write)
 {
+  uint64 start_time = r_time();
+    if (write)
+    devmon_record_write(DEV_DISK);
+  else
+    devmon_record_read(DEV_DISK);
   uint64 sector = b->blockno * (BSIZE / 512);
 
   acquire(&disk.vdisk_lock);
@@ -290,7 +296,8 @@ virtio_disk_rw(struct buf *b, int write)
     sleep();
     acquire(&disk.vdisk_lock);
   }
-
+  uint64 end_time = r_time();
+  devmon_record_response_time(DEV_DISK, end_time - start_time);
   disk.info[idx[0]].b = 0;
   free_chain(idx[0]);
 
@@ -300,6 +307,7 @@ virtio_disk_rw(struct buf *b, int write)
 void
 virtio_disk_intr()
 {
+  devmon_record_interrupt(DEV_DISK);
   acquire(&disk.vdisk_lock);
 
   // the device won't raise another interrupt until we tell it
@@ -319,8 +327,10 @@ virtio_disk_intr()
     io_fence();
     int id = disk.used->ring[disk.used_idx % NUM].id;
 
-    if (disk.info[id].status != 0)
-      panic("virtio_disk_intr status");
+    if (disk.info[id].status != 0) {
+  devmon_record_error(DEV_DISK);
+  panic("virtio_disk_intr status");
+}
 
     struct buf *b = disk.info[id].b;
     b->disk = 0; // disk is done with buf

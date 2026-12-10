@@ -7,6 +7,7 @@
 #include "proc.h"
 #include "vm.h"
 #include "audit.h"
+#include "devmon.h"
 
 uint64
 sys_exit(void)
@@ -127,5 +128,23 @@ sys_auditread(void)
               sizeof(log)) < 0) {
     return -1;
   }
+  return 0;
+}
+uint64
+sys_devmon(void)
+{
+  int id;
+  uint64 addr;
+  struct devmon_info info;
+
+  argint(0, &id);
+  argaddr(1, &addr);
+
+  if (devmon_getinfo(id, &info) < 0)
+    return -1;
+
+  if (either_copyout(1, addr, (char *)&info, sizeof(info)) < 0)
+  return -1;
+
   return 0;
 }

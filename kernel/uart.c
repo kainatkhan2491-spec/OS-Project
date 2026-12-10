@@ -10,6 +10,7 @@
 #include "sleeplock.h"
 #include "proc.h"
 #include "defs.h"
+#include "devmon.h"
 
 // the UART control registers are memory-mapped
 // at address UART0. this macro returns the
@@ -80,6 +81,7 @@ uartinit(void)
 void
 uartwrite(char buf[], int n)
 {
+  uint64 start_time = r_time();
   acquire(&tx_lock);
 
   int i = 0;
@@ -91,14 +93,20 @@ uartwrite(char buf[], int n)
       sleep();
       acquire(&tx_lock);
     }
+
     WriteReg(THR, buf[i]);
+    devmon_record_write(DEV_UART);
     i += 1;
     tx_busy = 1;
   }
 
   release(&tx_lock);
-}
 
+  if (n > 0) {
+    uint64 end_time = r_time();
+    devmon_record_response_time(DEV_UART, end_time - start_time);
+  }
+}
 // write a byte to the uart without using
 // interrupts, for use by kernel printk() and
 // to echo characters. it spins waiting for the uart's
@@ -142,6 +150,7 @@ uartgetc(void)
 void
 uartintr(void)
 {
+  devmon_record_interrupt(DEV_UART);
   ReadReg(ISR); // acknowledge the interrupt
 
   acquire(&tx_lock);
@@ -154,9 +163,16 @@ uartintr(void)
 
   // read and process incoming characters, if any.
   while (1) {
-    int c = uartgetc();
-    if (c == -1)
-      break;
-    consoleintr(c);
-  }
+  uint64 start_time = r_time();
+
+  int c = uartgetc();
+  if (c == -1)
+    break;
+
+  devmon_record_read(DEV_UART);
+  consoleintr(c);
+
+  uint64 end_time = r_time();
+  devmon_record_response_time(DEV_UART, end_time - start_time);
+}
 }

@@ -46,3 +46,4 @@ entry("sync");
 entry("chown");
 entry("chmod");
 entry("auditread");
+entry("devmon");

@@ -23,6 +23,14 @@ void            auditinit(void);
 struct audit_log;
 int audit_read(int index, struct audit_log *log);
 
+// devmon.c
+struct devmon_info;
+void devmon_init(void);
+void devmon_record_read(int id);
+void devmon_record_write(int id);
+void devmon_record_interrupt(int id);
+int devmon_getinfo(int id, struct devmon_info *info);
+
 // console.c
 void            consoleinit(void);
 void            consoleintr(int);

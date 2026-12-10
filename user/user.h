@@ -28,7 +28,21 @@ int sync(void);
 int chown(const char *, int);
 int chmod(const char *, int);
 struct audit_log;
+struct devmon_info {
+  int id;
+  char name[16];
+  char type[16];
+  int status;
+  uint read_ops;
+  uint write_ops;
+  uint interrupts;
+  uint errors;
+  uint total_ops;
+  uint64 total_response_time;
+  uint64 avg_response_time;
+};
 int auditread(int index, struct audit_log *log);
+int devmon(int id, struct devmon_info *info);
 
 // ulib.c
 int stat(const char *, struct stat *);
