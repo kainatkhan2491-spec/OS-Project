@@ -199,24 +199,20 @@ syscall(void)
            syscall_names[num], num);
   }
 
- // System Call Usage Limit
-if (strncmp(p->name, "sysmanager", sizeof("sysmanager")) == 0 &&
-    p->syscall_count > p->syscall_limit &&
-    num != SYS_exit &&
-    num != SYS_read &&
-    num != SYS_write &&
-    num != SYS_setsyscalllimit &&
-    num != SYS_getlastsyscall &&
-    num != SYS_getsyscallcount) {
+  // System Call Usage Limit
+  if (strncmp(p->name, "sysmanager", sizeof("sysmanager")) == 0 &&
+      p->syscall_count > p->syscall_limit && num != SYS_exit &&
+      num != SYS_read && num != SYS_write && num != SYS_setsyscalllimit &&
+      num != SYS_getlastsyscall && num != SYS_getsyscallcount) {
 
-  printk("[SYSCALL LIMIT] PID: %d exceeded system call limit\n", p->pid);
+    printk("[SYSCALL LIMIT] PID: %d exceeded system call limit\n", p->pid);
 
-  p->last_syscall = num;
-  p->last_syscall_status = -1;
+    p->last_syscall = num;
+    p->last_syscall_status = -1;
 
-  p->trapframe->a0 = -1;
-  return;
-}
+    p->trapframe->a0 = -1;
+    return;
+  }
   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
