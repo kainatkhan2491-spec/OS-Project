@@ -157,7 +157,8 @@ UPROGS=\
 	$U/_audit\
 	$U/_sync\
     $U/_fsmanager\
-	$U/_devmanager
+	$U/_devmanager\
+	$U/_sysmanager
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
 

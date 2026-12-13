@@ -124,6 +124,11 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->uid = 1; // Default User ID
+  // Initialize System Call Management
+  p->syscall_count = 0;
+  p->syscall_limit = 1000;
+  p->last_syscall = 0;
+  p->last_syscall_status = 0;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -165,6 +170,12 @@ freeproc(struct proc *p)
   p->sz = 0;
   p->pid = 0;
   p->uid = 0;
+  // Reset System Call Management
+  p->syscall_count = 0;
+  p->syscall_limit = 0;
+  p->last_syscall = 0;
+  p->last_syscall_status = 0;
+
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;

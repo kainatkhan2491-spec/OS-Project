@@ -89,6 +89,11 @@ struct proc {
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
   int uid;
+  // System Call Management
+  int syscall_count;
+  int syscall_limit;
+  int last_syscall;
+  int last_syscall_status;
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process

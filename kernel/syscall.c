@@ -107,6 +107,10 @@ extern uint64 sys_chown(void);
 extern uint64 sys_chmod(void);
 extern uint64 sys_auditread(void);
 extern uint64 sys_devmon(void);
+extern uint64 sys_getsyscallcount(void);
+extern uint64 sys_getlastsyscall(void);
+extern uint64 sys_setsyscalllimit(void);
+extern uint64 sys_getlastsyscallnumber(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -138,9 +142,45 @@ static uint64 (*syscalls[])(void) = {
   [SYS_chmod]   = sys_chmod,
   [SYS_auditread] = sys_auditread,
   [SYS_devmon] = sys_devmon,
+  [SYS_getsyscallcount] = sys_getsyscallcount,
+  [SYS_getlastsyscall]  = sys_getlastsyscall,
+  [SYS_setsyscalllimit] = sys_setsyscalllimit,
+  [SYS_getlastsyscallnumber] = sys_getlastsyscallnumber,
   // clang-format on
 };
-
+// System call names for tracing
+static char *syscall_names[] = {
+  [SYS_fork] = "fork",
+  [SYS_exit] = "exit",
+  [SYS_wait] = "wait",
+  [SYS_pipe] = "pipe",
+  [SYS_read] = "read",
+  [SYS_kill] = "kill",
+  [SYS_exec] = "exec",
+  [SYS_fstat] = "fstat",
+  [SYS_chdir] = "chdir",
+  [SYS_dup] = "dup",
+  [SYS_getpid] = "getpid",
+  [SYS_sbrk] = "sbrk",
+  [SYS_pause] = "pause",
+  [SYS_uptime] = "uptime",
+  [SYS_open] = "open",
+  [SYS_write] = "write",
+  [SYS_mknod] = "mknod",
+  [SYS_unlink] = "unlink",
+  [SYS_link] = "link",
+  [SYS_mkdir] = "mkdir",
+  [SYS_close] = "close",
+  [SYS_sync] = "sync",
+  [SYS_chown] = "chown",
+  [SYS_chmod] = "chmod",
+  [SYS_auditread] = "auditread",
+  [SYS_devmon] = "devmon",
+  [SYS_getsyscallcount] = "getsyscallcount",
+  [SYS_getlastsyscall] = "getlastsyscall",
+  [SYS_setsyscalllimit] = "setsyscalllimit",
+  [SYS_getlastsyscallnumber] = "getlastsyscallnumber",
+};
 void
 syscall(void)
 {
@@ -148,6 +188,30 @@ syscall(void)
   struct proc *p = myproc();
 
   num = p->trapframe->a7;
+  if (num != SYS_read && num != SYS_write && num != SYS_exit) {
+    p->syscall_count++;
+  }
+
+  if (strncmp(p->name, "sysmanager", sizeof("sysmanager")) == 0 && num > 0 &&
+      num < NELEM(syscall_names) && syscall_names[num] && num != SYS_write &&
+      num != SYS_read) {
+    printk("[SYSCALL TRACE] PID: %d | Name: %s | Number: %d\n", p->pid,
+           syscall_names[num], num);
+  }
+
+  // System Call Usage Limit
+  if (p->syscall_count > p->syscall_limit && num != SYS_exit &&
+      num != SYS_read && num != SYS_write && num != SYS_setsyscalllimit &&
+      num != SYS_getlastsyscall && num != SYS_getsyscallcount) {
+    printk("[SYSCALL LIMIT] PID: %d exceeded system call limit\n", p->pid);
+
+    p->last_syscall = num;
+    p->last_syscall_status = -1;
+
+    p->trapframe->a0 = -1;
+    return;
+  }
+
   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
@@ -155,5 +219,22 @@ syscall(void)
   } else {
     printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
     p->trapframe->a0 = -1;
+  }
+  // System Call Return Status Monitoring
+  if (strncmp(p->name, "sysmanager", sizeof("sysmanager")) == 0 &&
+      num != SYS_write && num != SYS_read && num != SYS_getlastsyscall &&
+      num != SYS_getlastsyscallnumber) {
+
+    p->last_syscall = num;
+    p->last_syscall_status = p->trapframe->a0;
+
+    if (p->last_syscall_status == -1) {
+      printk("[SYSCALL STATUS] PID: %d | Number: %d | Failed | Return: %d\n",
+             p->pid, num, p->last_syscall_status);
+    } else {
+      printk(
+        "[SYSCALL STATUS] PID: %d | Number: %d | Successful | Return: %d\n",
+        p->pid, num, p->last_syscall_status);
+    }
   }
 }

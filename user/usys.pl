@@ -47,3 +47,7 @@ entry("chown");
 entry("chmod");
 entry("auditread");
 entry("devmon");
+entry("getsyscallcount");
+entry("getlastsyscall");
+entry("setsyscalllimit");
+entry("getlastsyscallnumber");

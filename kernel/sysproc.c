@@ -148,3 +148,37 @@ sys_devmon(void)
 
   return 0;
 }
+// System Call Management
+
+uint64
+sys_getsyscallcount(void)
+{
+  return myproc()->syscall_count;
+}
+
+uint64
+sys_getlastsyscall(void)
+{
+  return myproc()->last_syscall_status;
+}
+
+uint64
+sys_setsyscalllimit(void)
+{
+  int limit;
+
+  argint(0, &limit);
+
+  if (limit <= 0)
+    return -1;
+
+  myproc()->syscall_limit = limit;
+  myproc()->syscall_count = 0;
+
+  return 0;
+}
+uint64
+sys_getlastsyscallnumber(void)
+{
+  return myproc()->last_syscall;
+}
